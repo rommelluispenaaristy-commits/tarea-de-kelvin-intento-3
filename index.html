@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="neon">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoodPop! 🤪 — Edición caótica</title>
+<meta name="description" content="Tu vida es un caos. Al menos ríete un poco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ TEMAS ============ */
+  :root,
+  [data-theme="neon"] {
+    --bg: #6B21D6;
+    --bg-pattern: #7e35e8;
+    --surface: #FFFFFF;
+    --card: #F4FF3A;
+    --ink: #0A0A0A;
+    --on-bg: #F4FF3A;
+    --accent: #F4FF3A;
+    --accent-2: #FF3DCB;
+    --on-accent: #0A0A0A;
+    --border: #0A0A0A;
+    --shadow: #0A0A0A;
+  }
+  [data-theme="pastel"] {
+    --bg: #E6D8FF;
+    --bg-pattern: #F3EAFF;
+    --surface: #FFFFFF;
+    --card: #FFC9E3;
+    --ink: #3A2250;
+    --on-bg: #3A2250;
+    --accent: #B4F0DE;
+    --accent-2: #FF8CC6;
+    --on-accent: #3A2250;
+    --border: #3A2250;
+    --shadow: #3A2250;
+  }
+  [data-theme="night"] {
+    --bg: #0B0F14;
+    --bg-pattern: #121820;
+    --surface: #161C25;
+    --card: #1B232E;
+    --ink: #E9F3E1;
+    --on-bg: #B6FF3C;
+    --accent: #B6FF3C;
+    --accent-2: #7CFFB2;
+    --on-accent: #0B0F14;
+    --border: #B6FF3C;
+    --shadow: #B6FF3C;
+  }
+
+  /* ============ BASE ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-pattern) 2.5px, transparent 2.5px);
+    background-size: 26px 26px;
+    transition: background-color .35s ease, color .35s ease;
+    line-height: 1.4;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 4px solid var(--accent-2); outline-offset: 3px; }
+
+  .wrap {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    padding: 28px 18px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* ============ HEADER ============ */
+  header { text-align: center; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 11vw, 4.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--on-bg);
+    text-shadow: 4px 4px 0 var(--shadow-ink, rgba(0,0,0,.35));
+    display: inline-block;
+    transform: rotate(-2deg);
+  }
+  [data-theme="neon"] h1 { --shadow-ink: #0A0A0A; }
+  [data-theme="pastel"] h1 { --shadow-ink: #FF8CC6; }
+  [data-theme="night"] h1 { --shadow-ink: rgba(182,255,60,.25); }
+  .slogan {
+    margin: 12px auto 0;
+    max-width: 30ch;
+    font-size: clamp(1.05rem, 3.6vw, 1.3rem);
+    font-weight: 500;
+    color: var(--on-bg);
+  }
+
+  /* Selector de tema */
+  .themes {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .themes-label {
+    width: 100%;
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--on-bg);
+  }
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px 8px 10px;
+    border: 3px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: .92rem;
+    box-shadow: 3px 3px 0 var(--shadow);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .theme-btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--shadow); }
+  .theme-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+  .theme-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .swatch {
+    display: inline-flex;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    width: 38px; height: 18px;
+    flex: none;
+  }
+  .swatch i { flex: 1; display: block; }
+
+  /* ============ CATEGORÍAS ============ */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .tab {
+    padding: 12px 8px;
+    border: 3px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: clamp(.82rem, 2.8vw, 1.02rem);
+    line-height: 1.15;
+    box-shadow: 4px 4px 0 var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+  }
+  .tab .emo { font-size: 1.6rem; line-height: 1; }
+  .tab:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--shadow); }
+  .tab:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+  .tab[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    transform: translate(2px,2px);
+    box-shadow: 1px 1px 0 var(--shadow);
+  }
+
+  /* ============ TARJETA DE FRASE ============ */
+  .stage {
+    position: relative;
+    background: var(--card);
+    color: var(--ink);
+    border: 4px solid var(--border);
+    border-radius: 28px;
+    box-shadow: 8px 8px 0 var(--shadow);
+    padding: 26px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: background .35s ease;
+  }
+  .badge {
+    align-self: flex-start;
+    padding: 5px 12px;
+    border: 3px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  .phrase-box {
+    min-height: 9.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phrase {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(1.4rem, 5.4vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    max-width: 24em;
+  }
+  .phrase.pop   { animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
+  .phrase.shake { animation: shake .6s ease; }
+  .stage.pop-card   { animation: cardBounce .6s cubic-bezier(.3,1.6,.5,1); }
+  .stage.shake-card { animation: cardShake .6s ease; }
+
+  @keyframes pop {
+    0%   { transform: scale(.6) rotate(-6deg); opacity: 0; }
+    60%  { transform: scale(1.1) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0) rotate(0); }
+    15% { transform: translateX(-10px) rotate(-3deg); }
+    30% { transform: translateX(9px) rotate(3deg); }
+    45% { transform: translateX(-7px) rotate(-2deg); }
+    60% { transform: translateX(6px) rotate(2deg); }
+    75% { transform: translateX(-3px) rotate(-1deg); }
+  }
+  @keyframes cardBounce {
+    0%   { transform: translateY(0) scale(1); }
+    30%  { transform: translateY(-14px) scale(1.02); }
+    55%  { transform: translateY(0) scale(.99); }
+    75%  { transform: translateY(-5px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes cardShake {
+    0%,100% { transform: translate(0,0) rotate(0); }
+    12% { transform: translate(-8px, 2px) rotate(-1.5deg); }
+    28% { transform: translate(8px,-2px) rotate(1.5deg); }
+    44% { transform: translate(-6px, 1px) rotate(-1deg); }
+    60% { transform: translate(6px,-1px) rotate(1deg); }
+    80% { transform: translate(-2px, 0) rotate(0); }
+  }
+
+  /* Botones de generar */
+  .generate {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .btn-chaos {
+    width: 100%;
+    padding: 18px 20px;
+    border: 4px solid var(--border);
+    border-radius: 22px;
+    background: var(--accent-2);
+    color: var(--on-accent);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 5.5vw, 1.8rem);
+    letter-spacing: .01em;
+    box-shadow: 6px 6px 0 var(--shadow);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  [data-theme="neon"] .btn-chaos { color: #0A0A0A; }
+  [data-theme="night"] .btn-chaos { background: var(--accent); }
+  .btn-chaos:hover { transform: translate(-2px,-2px) rotate(-.6deg); box-shadow: 8px 8px 0 var(--shadow); }
+  .btn-chaos:active { transform: translate(4px,4px); box-shadow: 2px 2px 0 var(--shadow); }
+  .btn-chaos .dice { display: inline-block; }
+  .btn-chaos.rolling .dice { animation: spin .6s ease; }
+  @keyframes spin { to { transform: rotate(720deg) scale(1.2); } }
+
+  .btn-again {
+    align-self: center;
+    padding: 8px 18px;
+    border: 3px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: .98rem;
+    box-shadow: 3px 3px 0 var(--shadow);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-again:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--shadow); }
+  .btn-again:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+
+  /* ============ HERRAMIENTAS ============ */
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .tool {
+    padding: 11px 6px;
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: clamp(.8rem, 2.9vw, 1rem);
+    box-shadow: 3px 3px 0 var(--shadow);
+    transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+  }
+  .tool:hover:not(:disabled) { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--shadow); }
+  .tool:active:not(:disabled) { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+  .tool:disabled { opacity: .45; cursor: not-allowed; }
+  .tool.on { background: var(--accent); color: var(--on-accent); }
+  .tool.speaking { background: var(--accent-2); color: var(--on-accent); }
+  [data-theme="neon"] .tool.speaking { color: #0A0A0A; }
+
+  /* ============ FAVORITAS ============ */
+  .favs {
+    background: var(--surface);
+    color: var(--ink);
+    border: 4px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 6px 6px 0 var(--shadow);
+    overflow: hidden;
+  }
+  .favs summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  .favs summary::-webkit-details-marker { display: none; }
+  .favs summary .count {
+    margin-left: auto;
+    min-width: 2rem;
+    padding: 2px 10px;
+    border: 3px solid var(--border);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    text-align: center;
+    font-size: .95rem;
+  }
+  .favs summary .chev { transition: transform .25s ease; font-size: 1rem; }
+  .favs[open] summary .chev { transform: rotate(180deg); }
+  .favs-body { padding: 4px 16px 18px; border-top: 3px dashed var(--border); }
+  .fav-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .fav-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px 12px 14px;
+    border: 3px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    animation: pop .45s cubic-bezier(.3,1.6,.5,1);
+  }
+  .fav-item.leaving { animation: leave .25s ease forwards; }
+  @keyframes leave { to { transform: scale(.7) rotate(4deg); opacity: 0; } }
+  .fav-text { flex: 1; font-weight: 500; font-size: 1rem; overflow-wrap: anywhere; }
+  .fav-cat { display: block; font-size: .8rem; font-weight: 600; opacity: .75; margin-bottom: 2px; }
+  .fav-del {
+    flex: none;
+    width: 38px; height: 38px;
+    border: 3px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.05rem;
+    line-height: 1;
+    transition: transform .12s ease, background .2s ease;
+  }
+  .fav-del:hover { background: var(--accent-2); transform: rotate(-8deg) scale(1.08); }
+  .empty { margin: 14px 0 0; text-align: center; font-weight: 500; opacity: .85; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 140%);
+    max-width: calc(100% - 32px);
+    padding: 12px 20px;
+    border: 3px solid var(--border);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    box-shadow: 4px 4px 0 var(--shadow);
+    transition: transform .35s cubic-bezier(.3,1.6,.5,1);
+    z-index: 20;
+    text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  footer { text-align: center; font-size: .9rem; font-weight: 500; color: var(--on-bg); opacity: .9; }
+
+  @media (min-width: 640px) {
+    .wrap { padding-top: 44px; gap: 26px; }
+    .stage { padding: 30px 30px 26px; }
+    .generate { flex-direction: column; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== ENCABEZADO ===== -->
+  <header>
+    <h1>MoodPop! 🤪</h1>
+    <p class="slogan">Tu vida es un caos. Al menos ríete un poco.</p>
+
+    <div class="themes" role="group" aria-label="Elegir tema de colores">
+      <p class="themes-label">Elige tu nivel de drama visual:</p>
+      <button class="theme-btn" data-theme-btn="neon" aria-pressed="true">
+        <span class="swatch" aria-hidden="true"><i style="background:#6B21D6"></i><i style="background:#F4FF3A"></i><i style="background:#0A0A0A"></i></span>
+        Caos Neón
+      </button>
+      <button class="theme-btn" data-theme-btn="pastel" aria-pressed="false">
+        <span class="swatch" aria-hidden="true"><i style="background:#FFC9E3"></i><i style="background:#E6D8FF"></i><i style="background:#B4F0DE"></i></span>
+        Pastel Dramático
+      </button>
+      <button class="theme-btn" data-theme-btn="night" aria-pressed="false">
+        <span class="swatch" aria-hidden="true"><i style="background:#0B0F14"></i><i style="background:#1B232E"></i><i style="background:#B6FF3C"></i></span>
+        Estudiante Trasnochado
+      </button>
+    </div>
+  </header>
+
+  <main style="display:contents">
+    <!-- ===== CATEGORÍAS ===== -->
+    <div class="tabs" role="tablist" aria-label="Categorías de frases">
+      <button class="tab" role="tab" data-cat="excusas" aria-selected="true">
+        <span class="emo" aria-hidden="true">💀</span>Excusas nivel profesional
+      </button>
+      <button class="tab" role="tab" data-cat="motivacion" aria-selected="false">
+        <span class="emo" aria-hidden="true">🔥</span>Motivación tóxicamente positiva
+      </button>
+      <button class="tab" role="tab" data-cat="estudiante" aria-selected="false">
+        <span class="emo" aria-hidden="true">📚</span>Modo estudiante
+      </button>
+    </div>
+
+    <!-- ===== TARJETA PRINCIPAL ===== -->
+    <section class="stage" id="stage" aria-label="Frase generada">
+      <span class="badge" id="badge">💀 Excusas nivel profesional</span>
+      <div class="phrase-box">
+        <p class="phrase" id="phrase" aria-live="polite">Toca el botón y deja que el caos decida por ti.</p>
+      </div>
+      <div class="generate">
+        <button class="btn-chaos" id="chaosBtn"><span class="dice">🎲</span> Botón del caos</button>
+        <button class="btn-again" id="againBtn">🔁 Otra de esta categoría</button>
+      </div>
+    </section>
+
+    <!-- ===== HERRAMIENTAS ===== -->
+    <div class="toolbar" role="group" aria-label="Herramientas de la frase">
+      <button class="tool" id="copyBtn" disabled>📋 Copiar</button>
+      <button class="tool" id="speakBtn" disabled>🔊 Escuchar</button>
+      <button class="tool" id="favBtn" disabled>❤️ Guardar favorita</button>
+    </div>
+
+    <!-- ===== FAVORITAS ===== -->
+    <details class="favs" id="favs" open>
+      <summary>
+        <span>❤️ Mis favoritas</span>
+        <span class="count" id="favCount">0</span>
+        <span class="chev" aria-hidden="true">▼</span>
+      </summary>
+      <div class="favs-body">
+        <ul class="fav-list" id="favList"></ul>
+        <p class="empty" id="favEmpty">Aquí no hay nada todavía. Ni amor propio ni frases guardadas.</p>
+      </div>
+    </details>
+  </main>
+
+  <footer>Hecho con cariño y cero horas de sueño ☕</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============ BANCO DE FRASES ============ */
+  const CATEGORIES = {
+    excusas: {
+      label: '💀 Excusas nivel profesional',
+      phrases: [
+        'Profe, mi tarea estaba lista, pero mi perro la declaró patrimonio gastronómico.',
+        'Se me cayó el internet justo cuando le di «enviar». Fue un acto de la naturaleza digital.',
+        'No entregué porque Mercurio está retrógrado y mi PDF también.',
+        'Le juro que la hice. El archivo se corrompió en un acto de sabotaje cósmico.',
+        'Mi laptop se actualizó a las 11:58 p. m. y decidió que era más importante que mi futuro.',
+        'Iba camino a clase, pero un gato me miró raro y tuve que procesarlo.',
+        'El despertador sonó, pero mi cama presentó argumentos muy sólidos.',
+        'Mi abuela dice que no se puede entregar nada los martes. Es una tradición familiar.',
+        'Usted dijo «para el viernes», pero no aclaró de qué año.',
+        'La tarea quedó en la nube. Lamentablemente, la nube se fue de vacaciones.',
+        'No pude venir: mi autoestima y yo tuvimos una reunión de urgencia.',
+        'Estaba escribiendo la tarea, pero el WiFi del vecino me abandonó emocionalmente.',
+        'Mi impresora detectó miedo en mi trabajo y se negó a imprimirlo.',
+        'Se me venció la inspiración. Estoy esperando que me la renueven.',
+        'Le puse tanto empeño que la tarea se evaporó. Es un caso para la ciencia.'
+      ]
+    },
+    motivacion: {
+      label: '🔥 Motivación tóxicamente positiva',
+      phrases: [
+        'Si no estás agotado, no estás intentándolo. El sueño es para los débiles (y los saludables).',
+        'Cada «no» es un «sí» disfrazado. Cada «sí» es un «ahora hazlo gratis».',
+        'Tu único límite eres tú. Y tu salario. Y el lunes. Pero sobre todo tú.',
+        'Levántate a las 4 a. m.: el éxito te espera, y el cansancio también, pero él no madruga.',
+        'No tienes problemas, tienes oportunidades de crecer sin dormir.',
+        'Rendirse no es opción. Descansar tampoco. Respirar… lo estamos evaluando.',
+        'El fracaso no existe, solo resultados que todavía no te dan ganas de llorar.',
+        'Sonríe: tus deudas no se sienten mejor si frunces el ceño.',
+        'Los ganadores ven oportunidades; los demás ven un lunes. Sé más ganador.',
+        'Si la vida te da limones, haz limonada y véndela. Tu pasión debe tener margen de ganancia.',
+        'Nadie dijo que sería fácil. Dijeron que sería motivacional.',
+        'Cree en ti tanto como tu jefe cree en esa reunión de «cinco minutitos» que dura dos horas.',
+        'Tu mejor versión está al otro lado del burnout. Sigue caminando.',
+        'No estás cansado, estás en modo «camino al éxito». Es lo mismo, pero con hashtag.',
+        'Si te caíste siete veces, levántate ocho. Y publícalo en LinkedIn.'
+      ]
+    },
+    estudiante: {
+      label: '📚 Modo estudiante',
+      phrases: [
+        'Tengo 14 tareas pendientes y la motivación de un lunes a las 6 a. m. Empecemos por dormir.',
+        'Estudiar la noche anterior es mi deporte extremo favorito.',
+        'Mi plan: leer todo el libro en una noche. Mi realidad: leer el índice y rezar.',
+        'Si el cansancio diera créditos, ya me habría graduado con honores.',
+        'Cinco horas de sueño en tres días. Mi cerebro funciona con puro café y fe.',
+        'Prometí empezar el trabajo temprano. El yo del pasado es un mentiroso.',
+        'La tarea de la semana próxima se hace mágicamente la noche anterior. Es ciencia.',
+        'Mi horario de estudio: 20 minutos estudiando, 3 horas organizando el horario.',
+        'Abrí el apunte, leí un párrafo y de repente estoy viendo videos de capibaras. ¿Cómo llegué aquí?',
+        'Estudiar en grupo es juntarse cuatro personas a confirmar que ninguna entendió nada.',
+        'Mi mejor idea para el ensayo llegó a las 3 a. m. y se fue a las 3:01.',
+        'El examen dice «fácil». Mi cerebro dice «no te conozco».',
+        'Mi nivel de preparación: 10 % apuntes, 90 % vibras.',
+        'Mañana empiezo a ser responsable. Palabra de estudiante (no vale legalmente).',
+        'Subrayé tanto el libro que ahora todo es amarillo y nada es importante.'
+      ]
+    }
+  };
+
+  /* ============ ESTADO ============ */
+  const STORAGE_FAVS = 'moodpop:favoritas';
+  const STORAGE_THEME = 'moodpop:tema';
+  let currentCat = 'excusas';
+  let current = null;          // { text, cat }
+  let lastText = '';
+  let favs = [];               // [{ id, text, cat }]
+  let toastTimer = null;
+
+  /* ============ ELEMENTOS ============ */
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const stage = $('#stage'), phraseEl = $('#phrase'), badge = $('#badge');
+  const chaosBtn = $('#chaosBtn'), againBtn = $('#againBtn');
+  const copyBtn = $('#copyBtn'), speakBtn = $('#speakBtn'), favBtn = $('#favBtn');
+  const favList = $('#favList'), favEmpty = $('#favEmpty'), favCount = $('#favCount');
+  const toastEl = $('#toast');
+
+  /* ============ UTILIDADES ============ */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth; // reinicia la animación
+    el.classList.add(cls);
+  }
+
+  function pick(list) {
+    let text, tries = 0;
+    do {
+      text = list[Math.floor(Math.random() * list.length)];
+      tries++;
+    } while (text.text === lastText && tries < 20);
+    return text;
+  }
+
+  /* ============ TEMAS ============ */
+  function setTheme(name) {
+    document.documentElement.setAttribute('data-theme', name);
+    $$('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeBtn === name)));
+    try { localStorage.setItem(STORAGE_THEME, name); } catch (e) {}
+  }
+
+  $$('[data-theme-btn]').forEach(b => b.addEventListener('click', () => {
+    setTheme(b.dataset.themeBtn);
+    const names = { neon: 'Caos Neón', pastel: 'Pastel Dramático', night: 'Estudiante Trasnochado' };
+    toast('Tema: ' + names[b.dataset.themeBtn]);
+  }));
+
+  /* ============ GENERAR FRASES ============ */
+  function show(item, effect) {
+    current = item;
+    lastText = item.text;
+    phraseEl.textContent = item.text;
+    badge.textContent = CATEGORIES[item.cat].label;
+    restart(phraseEl, effect === 'shake' ? 'shake' : 'pop');
+    restart(stage, effect === 'shake' ? 'shake-card' : 'pop-card');
+    [copyBtn, speakBtn, favBtn].forEach(b => b.disabled = false);
+    updateFavBtn();
+    stopSpeaking();
+  }
+
+  function fromCategory(cat) {
+    const pool = CATEGORIES[cat].phrases.map(text => ({ text, cat }));
+    return pick(pool);
+  }
+
+  function fromAnywhere() {
+    const pool = [];
+    Object.keys(CATEGORIES).forEach(cat =>
+      CATEGORIES[cat].phrases.forEach(text => pool.push({ text, cat })));
+    return pick(pool);
+  }
+
+  chaosBtn.addEventListener('click', () => {
+    restart(chaosBtn, 'rolling');
+    show(fromAnywhere(), 'shake');
+  });
+  againBtn.addEventListener('click', () => show(fromCategory(currentCat), 'pop'));
+
+  /* ============ CATEGORÍAS ============ */
+  $$('.tab').forEach(tab => tab.addEventListener('click', () => {
+    currentCat = tab.dataset.cat;
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    show(fromCategory(currentCat), 'pop');
+  }));
+
+  /* ============ COPIAR ============ */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (err) { return false; }
+    }
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    if (!current) return;
+    const ok = await copyText(current.text);
+    toast(ok ? '📋 ¡Copiada! Ve a causar problemas.' : '😵 No pude copiarla. Selecciónala a mano.');
+  });
+
+  /* ============ ESCUCHAR (Web Speech API) ============ */
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  let voices = [];
+  function loadVoices() { if (synth) voices = synth.getVoices(); }
+  if (synth) {
+    loadVoices();
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
+  }
+
+  function spanishVoice() {
+    return voices.find(v => /^es[-_](MX|US|419)/i.test(v.lang))
+        || voices.find(v => /^es/i.test(v.lang))
+        || null;
+  }
+
+  function stopSpeaking() {
+    if (synth) synth.cancel();
+    speakBtn.classList.remove('speaking');
+    speakBtn.textContent = '🔊 Escuchar';
+  }
+
+  function speak(text) {
+    if (!synth) { toast('😢 Tu navegador no sabe hablar. Qué tímido.'); return; }
+    if (synth.speaking) { stopSpeaking(); return; }
+
+    // Se divide en trozos para meter pausas dramáticas
+    const chunks = text.match(/[^.,;:!?…]+[.,;:!?…]*/g) || [text];
+    const voice = spanishVoice();
+    chunks.forEach((chunk, i) => {
+      const u = new SpeechSynthesisUtterance(chunk.trim());
+      u.lang = voice ? voice.lang : 'es-ES';
+      if (voice) u.voice = voice;
+      const last = i === chunks.length - 1;
+      u.rate = last ? 0.75 : 0.88;
+      u.pitch = last ? 1.7 : 1.25 + (i % 2) * 0.2;
+      u.volume = 1;
+      if (i === 0) u.onstart = () => {
+        speakBtn.classList.add('speaking');
+        speakBtn.textContent = '⏹️ Callar';
+      };
+      if (last) {
+        u.onend = u.onerror = () => {
+          speakBtn.classList.remove('speaking');
+          speakBtn.textContent = '🔊 Escuchar';
+        };
+      }
+      synth.speak(u);
+    });
+  }
+
+  speakBtn.addEventListener('click', () => { if (current) speak(current.text); });
+
+  /* ============ FAVORITAS ============ */
+  function loadFavs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_FAVS) || '[]');
+      favs = Array.isArray(raw) ? raw.filter(f => f && typeof f.text === 'string' && CATEGORIES[f.cat]) : [];
+    } catch (e) { favs = []; }
+  }
+  function saveFavs() {
+    try { localStorage.setItem(STORAGE_FAVS, JSON.stringify(favs)); } catch (e) {}
+  }
+
+  function isFav(text) { return favs.some(f => f.text === text); }
+
+  function updateFavBtn() {
+    const saved = current && isFav(current.text);
+    favBtn.classList.toggle('on', !!saved);
+    favBtn.textContent = saved ? '💖 Ya es favorita' : '❤️ Guardar favorita';
+  }
+
+  function renderFavs() {
+    favList.innerHTML = '';
+    favs.forEach(f => {
+      const li = document.createElement('li');
+      li.className = 'fav-item';
+      li.dataset.id = f.id;
+
+      const p = document.createElement('p');
+      p.className = 'fav-text';
+      p.style.margin = '0';
+      const cat = document.createElement('span');
+      cat.className = 'fav-cat';
+      cat.textContent = CATEGORIES[f.cat].label;
+      p.appendChild(cat);
+      p.appendChild(document.createTextNode(f.text));
+
+      const del = document.createElement('button');
+      del.className = 'fav-del';
+      del.type = 'button';
+      del.setAttribute('aria-label', 'Eliminar esta frase de favoritas');
+      del.title = 'Eliminar';
+      del.textContent = '🗑️';
+      del.addEventListener('click', () => removeFav(f.id, li));
+
+      li.append(p, del);
+      favList.appendChild(li);
+    });
+    favCount.textContent = favs.length;
+    favEmpty.hidden = favs.length > 0;
+  }
+
+  function removeFav(id, li) {
+    li.classList.add('leaving');
+    setTimeout(() => {
+      favs = favs.filter(f => f.id !== id);
+      saveFavs();
+      renderFavs();
+      updateFavBtn();
+      toast('🗑️ Frase eliminada. Adiós, drama.');
+    }, 230);
+  }
+
+  favBtn.addEventListener('click', () => {
+    if (!current) return;
+    if (isFav(current.text)) { toast('💖 Esa ya la tienes guardada.'); return; }
+    favs.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: current.text, cat: current.cat });
+    saveFavs();
+    renderFavs();
+    updateFavBtn();
+    restart(favBtn, 'on');
+    toast('❤️ Guardada en tus favoritas.');
+  });
+
+  /* ============ INICIO ============ */
+  (function init() {
+    let t = 'neon';
+    try { t = localStorage.getItem(STORAGE_THEME) || 'neon'; } catch (e) {}
+    if (!['neon', 'pastel', 'night'].includes(t)) t = 'neon';
+    setTheme(t);
+    loadFavs();
+    renderFavs();
+  })();
+})();
+</script>
+</body>
+</html>
